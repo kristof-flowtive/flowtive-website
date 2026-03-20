@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flowtive — AI Front Desk for Local Businesses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'dark-bg': '#05060f',
+            'body-normal': 'rgba(200,212,234,.78)',
+            'body-loud': '#c7d3ea',
+            'body-muted': 'rgba(199,211,234,.64)',
+            'blue-6': 'rgba(186,214,247,.06)',
+            'blue-12': 'rgba(186,215,247,.12)',
+            'blue-24': 'rgba(186,214,247,.24)',
+            'blue-90': 'rgba(186,214,247,.9)',
+            'card-border': 'rgba(186,214,247,.08)',
+            'card-bg': 'rgba(186,214,247,.03)',
+          },
+          fontFamily: {
+            sans: ['Untitled Sans', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-color: #05060f;
+      color: #fff;
+      margin: 0;
+      overflow-x: hidden;
+      font-family: 'Untitled Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .gradient-text {
+      background: linear-gradient(0deg, #d8ecf8, #98c0ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-border {
+      border: 1px solid rgba(186,214,247,.08);
+      background: rgba(186,214,247,.03);
+    }
+    .gradient-border-strong {
+      border: 1px solid rgba(186,214,247,.12);
+      background: rgba(186,214,247,.04);
+    }
+    .glow-top {
+      background: radial-gradient(ellipse 800px 400px at 50% -50px, rgba(186,214,247,.15), transparent 70%);
+    }
+    .hero-glow {
+      background: radial-gradient(ellipse 600px 500px at 50% 30%, rgba(120,160,220,.08), transparent);
+    }
+    .hero-beam {
+      background: linear-gradient(180deg, rgba(186,214,247,.06) 0%, transparent 100%);
+      width: 2px;
+      height: 80px;
+      margin: 0 auto 16px;
+    }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(200,212,234,.5);
+      font-weight: 500;
+    }
+    .login-box {
+      background: linear-gradient(180deg, rgba(20,22,35,0.95) 0%, rgba(12,14,25,0.98) 100%);
+      border: 1px solid rgba(186,214,247,.1);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 0 1px rgba(186,214,247,.05);
+    }
+    .input-field {
+      background: rgba(186,214,247,.04);
+      border: 1px solid rgba(186,214,247,.1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: rgba(200,212,234,.5);
+      font-size: 13px;
+      width: 100%;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border-radius: 8px;
+      padding: 10px 0;
+      width: 100%;
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      border: none;
+    }
+    .btn-social {
+      background: rgba(186,214,247,.04);
+      border: 1px solid rgba(186,214,247,.1);
+      border-radius: 8px;
+      padding: 9px 0;
+      width: 100%;
+      color: rgba(200,212,234,.78);
+      font-size: 13px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .floating-card {
+      background: rgba(15,17,28,0.9);
+      border: 1px solid rgba(186,214,247,.08);
+      border-radius: 10px;
+      padding: 12px 16px;
+      backdrop-filter: blur(10px);
+    }
+    .feature-card {
+      background: rgba(186,214,247,.02);
+      border: 1px solid rgba(186,214,247,.06);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .customization-preview {
+      background: linear-gradient(180deg, rgba(12,14,24,0.98) 0%, rgba(8,10,18,1) 100%);
+      border: 1px solid rgba(186,214,247,.08);
+      border-radius: 16px;
+    }
+    .tab-active {
+      color: #c7d3ea;
+      border-bottom: 1px solid rgba(186,214,247,.3);
+    }
+    .tab-inactive {
+      color: rgba(200,212,234,.4);
+    }
+    .cta-btn {
+      background: rgba(186,214,247,.06);
+      border: 1px solid rgba(186,214,247,.1);
+      border-radius: 8px;
+      padding: 8px 18px;
+      color: rgba(200,212,234,.78);
+      font-size: 13px;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(186,214,247,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(186,214,247,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(186,214,247,.08), transparent);
+      margin: 0 auto;
+      width: 80%;
+    }
+
+    /* Intelligent Call Handling — enhanced tiles */
+    .call-tile {
+      position: relative;
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: left;
+      transition: transform .35s cubic-bezier(.4,0,.2,1), box-shadow .35s ease;
+      overflow: hidden;
+      cursor: default;
+    }
+    .call-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: conic-gradient(from var(--angle, 0deg), transparent 40%, var(--accent) 50%, transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity .4s ease;
+    }
+    .call-tile:hover::before {
+      opacity: 1;
+      animation: border-spin 3s linear infinite;
+    }
+    .call-tile:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px -12px var(--glow);
+    }
+    .call-tile .tile-number {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+      opacity: .06;
+      color: var(--accent);
+    }
+    .call-tile .tile-expand {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s ease, opacity .3s ease;
+      opacity: 0;
+    }
+    .call-tile:hover .tile-expand {
+      max-height: 80px;
+      opacity: 1;
+    }
+    @keyframes border-spin { to { --angle: 360deg; } }
+    @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+    /* Integration carousel */
+    .int-tab { padding: 10px 20px; font-size: 12px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all .3s ease; color: rgba(200,212,234,.4); background: transparent; border: 1px solid transparent; }
+    .int-tab.active { color: #c7d3ea; background: rgba(186,214,247,.06); border-color: rgba(186,214,247,.1); }
+    .int-tab:hover:not(.active) { color: rgba(200,212,234,.6); }
+    .int-stage { position: relative; min-height: 260px; }
+    .int-card-full { position: absolute; inset: 0; display: flex; align-items: center; gap: 40px; padding: 40px; opacity: 0; transform: translateX(60px); pointer-events: none; transition: opacity .45s ease, transform .45s ease; }
+    .int-card-full.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .int-card-full.exit-left { opacity: 0; transform: translateX(-60px); }
+    .int-nav { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .25s ease; background: rgba(186,214,247,.06); border: 1px solid rgba(186,214,247,.1); color: rgba(200,212,234,.6); }
+    .int-nav:hover { background: rgba(186,214,247,.12); color: #c7d3ea; transform: scale(1.1); }
+    .int-counter { font-size: 11px; color: rgba(200,212,234,.4); font-variant-numeric: tabular-nums; min-width: 36px; text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="relative text-center pt-12 pb-16 overflow-hidden grid-bg">
+    <div class="glow-top absolute inset-0 pointer-events-none"></div>
+    <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+
+    <p class="section-label mb-5">AI-Powered Front Desk</p>
+    <h1 class="text-[72px] font-bold leading-[1] tracking-[-2px] gradient-text mb-5">Flowtive</h1>
+    <p class="text-body-normal text-[15px] max-w-[380px] mx-auto leading-relaxed mb-12">
+      The intelligent front desk that never sleeps.<br>AI voice calls, CRM updates, and instant notifications — on autopilot.
+    </p>
+
+    <!-- Call Interface Preview -->
+    <div class="relative max-w-[800px] mx-auto px-8">
+      <div class="relative">
+        <!-- Main Call Interface Box -->
+        <div class="login-box max-w-[360px] mx-auto p-8 relative z-10">
+          <!-- Phone icon -->
+          <div class="flex justify-center mb-5">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-blue-12 to-blue-6 border border-card-border flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(186,214,247,.5)" stroke-width="1.5">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+          </div>
+          <h3 class="text-body-loud text-[15px] font-medium text-center mb-1">Incoming Call — Riverside Dental</h3>
+          <p class="text-body-muted text-xs text-center mb-6">AI receptionist is handling this call</p>
+
+          <div class="space-y-3 mb-4">
+            <div>
+              <label class="text-body-muted text-[11px] font-medium block mb-1.5">Caller</label>
+              <div class="input-field">Sarah Mitchell — (555) 412-8090</div>
+            </div>
+            <div>
+              <label class="text-body-muted text-[11px] font-medium block mb-1.5">Request</label>
+              <div class="input-field flex items-center justify-between">
+                <span>Reschedule cleaning — Thursday 2pm</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary mb-4">Appointment Confirmed</button>
+
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex-1 h-px bg-[rgba(186,214,247,.08)]"></div>
+            <span class="text-body-muted text-[11px]">actions taken</span>
+            <div class="flex-1 h-px bg-[rgba(186,214,247,.08)]"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="btn-social">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(186,214,247,.5)" stroke-width="1.5">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              CRM record updated
+            </div>
+            <div class="btn-social">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(186,214,247,.5)" stroke-width="1.5">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Text confirmation sent to patient
+            </div>
+          </div>
+
+          <p class="text-body-muted text-[10px] text-center mt-5">Call duration: 1m 42s — <span class="text-blue-90">View transcript</span></p>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="floating-card absolute top-12 -left-4 text-left z-20 w-[160px]">
+          <p class="text-[10px] text-body-muted mb-1.5">Voice AI Status</p>
+          <p class="text-[11px] text-body-loud">Actively Listening</p>
+          <div class="mt-2 h-1 bg-blue-12 rounded-full w-3/4"></div>
+        </div>
+
+        <div class="floating-card absolute top-32 -right-4 text-left z-20 w-[150px]">
+          <p class="text-[10px] text-body-muted mb-1.5">CRM Sync</p>
+          <p class="text-[11px] text-body-loud">Auto-updated</p>
+          <div class="mt-2 flex gap-1">
+            <div class="w-2 h-2 rounded-full bg-green-500/50"></div>
+            <div class="w-2 h-2 rounded-full bg-green-500/30"></div>
+            <div class="w-2 h-2 rounded-full bg-blue-12"></div>
+          </div>
+        </div>
+
+        <div class="floating-card absolute bottom-16 -left-8 text-left z-20 w-[140px]">
+          <p class="text-[10px] text-body-muted mb-1">Notifications</p>
+          <div class="flex gap-1.5 mt-1">
+            <div class="w-4 h-4 rounded bg-indigo-500 flex items-center justify-center">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="w-4 h-4 rounded bg-slate-700 flex items-center justify-center">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+            </div>
+            <div class="w-4 h-4 rounded bg-slate-600 flex items-center justify-center">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-card absolute bottom-24 -right-8 text-left z-20 w-[155px]">
+          <p class="text-[10px] text-body-muted mb-1">Today's Calls</p>
+          <p class="text-[11px] text-body-loud">47 handled</p>
+          <div class="mt-1.5 w-full h-1 bg-blue-6 rounded-full">
+            <div class="h-full w-4/5 bg-gradient-to-r from-indigo-500/40 to-indigo-400/20 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- Revenue floating card -->
+        <div class="floating-card absolute top-[220px] -left-12 text-left z-20 w-[185px]" style="border-color: rgba(52,211,153,.15); background: rgba(10,20,18,0.92);">
+          <div class="flex items-center gap-2 mb-1.5">
+            <div class="w-5 h-5 rounded-md bg-emerald-500/15 flex items-center justify-center">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(52,211,153,.7)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <p class="text-[10px] text-emerald-400/70">Revenue Booked</p>
+          </div>
+          <p class="text-[12px] font-semibold text-emerald-300/90">£2,000 retainer client</p>
+          <p class="text-[9px] text-emerald-400/50 mt-1">Dental cleaning plan — via AI call</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social proof -->
+    <div class="flex justify-center gap-2 mt-12 mb-3">
+      <div class="w-6 h-1 bg-blue-24 rounded-full"></div>
+      <div class="w-6 h-1 bg-blue-6 rounded-full"></div>
+      <div class="w-6 h-1 bg-blue-6 rounded-full"></div>
+      <div class="w-6 h-1 bg-blue-6 rounded-full"></div>
+    </div>
+    <p class="text-body-muted text-[11px] mb-8">Trusted by local businesses across every industry</p>
+
+    <!-- Industry Logos -->
+    <div class="flex justify-center items-center gap-10 px-8 opacity-40">
+      <span class="text-body-muted text-sm font-medium">Dental</span>
+      <span class="text-body-muted text-sm font-medium">Legal</span>
+      <span class="text-body-muted text-sm font-medium">Med Spa</span>
+      <span class="text-body-muted text-sm font-medium">HVAC</span>
+      <span class="text-body-muted text-sm font-medium">Real Estate</span>
+      <span class="text-body-muted text-sm font-medium">Auto</span>
+      <span class="text-body-muted text-sm font-medium">Wellness</span>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Section: Every call. Every detail. -->
+  <section class="py-24 px-8 max-w-[1100px] mx-auto text-center">
+    <p class="section-label mb-5">Intelligent Call Handling</p>
+    <h2 class="text-[40px] font-bold leading-[1.15] tracking-[-1px] gradient-text mb-4">
+      Every call. Every detail.<br>Captured automatically.
+    </h2>
+    <p class="text-body-normal text-[15px] max-w-[480px] mx-auto leading-relaxed mb-4">
+      Flowtive answers every inbound call with a natural-sounding AI voice agent — booking appointments, answering FAQs, and routing urgent requests to the right person.
+    </p>
+
+    <!-- Feature Visual — Interactive Call Tiles -->
+    <div class="relative mt-16 max-w-[960px] mx-auto">
+      <div class="grid grid-cols-2 gap-5">
+
+        <!-- Tile 1: Incoming Call -->
+        <div class="call-tile" style="--accent: #818CF8; --glow: rgba(99,102,241,.2); background: linear-gradient(160deg, rgba(99,102,241,.08) 0%, rgba(99,102,241,.02) 100%); border: 1px solid rgba(99,102,241,.12);">
+          <span class="tile-number">01</span>
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center relative" style="background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.25);">
+              <div class="absolute inset-0 rounded-2xl" style="background: rgba(99,102,241,.08); animation: pulse-ring 2.5s ease-out infinite;"></div>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <p class="text-indigo-300 text-[15px] font-semibold">Incoming Call</p>
+              <p class="text-body-muted text-[11px]">Answers in under 1 second</p>
+            </div>
+          </div>
+          <p class="text-body-normal text-[12px] leading-relaxed">Every call is picked up instantly — no hold music, no missed opportunities. Caller ID, history, and context pulled before the first word.</p>
+          <div class="flex items-center gap-2 mt-4">
+            <span class="px-2.5 py-1 rounded-full text-[9px] font-medium text-indigo-300/80 bg-indigo-500/10 border border-indigo-500/15">Auto-pickup</span>
+            <span class="px-2.5 py-1 rounded-full text-[9px] font-medium text-body-muted bg-blue-6 border border-card-border">Caller ID</span>
+          </div>
+          <div class="tile-expand mt-3">
+            <div class="rounded-xl p-3" style="background: rgba(99,102,241,.04); border: 1px solid rgba(99,102,241,.08);">
+              <p class="text-body-muted text-[10px]"><span class="text-indigo-300">Example:</span> Sarah Mitchell — (555) 234-8901 — New Patient, Dental</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 2: AI Identifies Intent -->
+        <div class="call-tile" style="--accent: #A78BFA; --glow: rgba(139,92,246,.2); background: linear-gradient(160deg, rgba(139,92,246,.08) 0%, rgba(139,92,246,.02) 100%); border: 1px solid rgba(139,92,246,.12);">
+          <span class="tile-number">02</span>
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.25);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22.28 9.37a5.93 5.93 0 0 0-.51-4.88 6.01 6.01 0 0 0-6.47-2.9A5.93 5.93 0 0 0 10.83.01a6.01 6.01 0 0 0-5.73 3.93 5.93 5.93 0 0 0-3.97 2.88 6.01 6.01 0 0 0 .74 7.04 5.93 5.93 0 0 0 .51 4.88 6.01 6.01 0 0 0 6.47 2.9 5.93 5.93 0 0 0 4.47 1.58 6.01 6.01 0 0 0 5.73-3.93 5.93 5.93 0 0 0 3.97-2.88 6.01 6.01 0 0 0-.74-7.04z" stroke="#A78BFA" stroke-width="1.2"/></svg>
+            </div>
+            <div>
+              <p class="text-violet-300 text-[15px] font-semibold">AI Understands Intent</p>
+              <p class="text-body-muted text-[11px]">Natural language, not menus</p>
+            </div>
+          </div>
+          <p class="text-body-normal text-[12px] leading-relaxed">Listens, understands, and classifies the caller's request in real time — booking, FAQ, escalation, or transfer — with 98% accuracy.</p>
+          <div class="flex items-center gap-3 mt-4">
+            <div class="flex items-center gap-1.5">
+              <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+              <span class="text-[10px] text-emerald-400/80">Intent detected</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="w-2 h-2 rounded-full bg-violet-400"></div>
+              <span class="text-[10px] text-violet-300/80">98% confidence</span>
+            </div>
+          </div>
+          <div class="tile-expand mt-3">
+            <div class="rounded-xl p-3" style="background: rgba(139,92,246,.04); border: 1px solid rgba(139,92,246,.08);">
+              <p class="text-body-normal text-[10px] italic">"I'd like to book a teeth cleaning for next Tuesday if possible."</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 3: Appointment Booked -->
+        <div class="call-tile" style="--accent: #FBBF24; --glow: rgba(245,158,11,.2); background: linear-gradient(160deg, rgba(245,158,11,.08) 0%, rgba(245,158,11,.02) 100%); border: 1px solid rgba(245,158,11,.12);">
+          <span class="tile-number">03</span>
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.25);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <p class="text-amber-300 text-[15px] font-semibold">Appointment Booked</p>
+              <p class="text-body-muted text-[11px]">Calendar synced instantly</p>
+            </div>
+          </div>
+          <p class="text-body-normal text-[12px] leading-relaxed">Checks real-time availability, books the slot, and confirms with the caller — all within the same conversation. No back-and-forth.</p>
+          <div class="flex items-center gap-4 mt-4 text-[11px]">
+            <div class="flex items-center gap-2">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(251,191,36,.6)" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="text-body-loud">Tue, Mar 25</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(251,191,36,.6)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="text-body-normal">2:00 PM</span>
+            </div>
+          </div>
+          <div class="tile-expand mt-3">
+            <div class="rounded-xl p-3" style="background: rgba(245,158,11,.04); border: 1px solid rgba(245,158,11,.08);">
+              <p class="text-body-muted text-[10px]"><span class="text-amber-300">Dr. Patel</span> — Teeth cleaning — 30 min slot confirmed</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 4: All Actions Complete -->
+        <div class="call-tile" style="--accent: #34D399; --glow: rgba(16,185,129,.2); background: linear-gradient(160deg, rgba(16,185,129,.08) 0%, rgba(16,185,129,.02) 100%); border: 1px solid rgba(16,185,129,.12);">
+          <span class="tile-number">04</span>
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <p class="text-emerald-300 text-[15px] font-semibold">All Actions Complete</p>
+              <p class="text-body-muted text-[11px]">Zero manual follow-up</p>
+            </div>
+          </div>
+          <p class="text-body-normal text-[12px] leading-relaxed">CRM updated, confirmation SMS sent, transcript saved, and your team notified — all before the caller hangs up.</p>
+          <div class="grid grid-cols-3 gap-2 mt-4">
+            <div class="rounded-lg p-2 text-center" style="background: rgba(14,165,233,.06); border: 1px solid rgba(14,165,233,.1);">
+              <svg class="mx-auto mb-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+              <p class="text-sky-300 text-[9px] font-medium">CRM</p>
+            </div>
+            <div class="rounded-lg p-2 text-center" style="background: rgba(16,185,129,.06); border: 1px solid rgba(16,185,129,.1);">
+              <svg class="mx-auto mb-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <p class="text-emerald-300 text-[9px] font-medium">SMS</p>
+            </div>
+            <div class="rounded-lg p-2 text-center" style="background: rgba(245,158,11,.06); border: 1px solid rgba(245,158,11,.1);">
+              <svg class="mx-auto mb-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <p class="text-amber-300 text-[9px] font-medium">Transcript</p>
+            </div>
+          </div>
+          <div class="tile-expand mt-3">
+            <div class="rounded-xl p-3" style="background: rgba(16,185,129,.04); border: 1px solid rgba(16,185,129,.08);">
+              <p class="text-body-muted text-[10px]">Total call time: <span class="text-emerald-300">1m 42s</span> — fully automated end-to-end</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Section: Your voice. Your rules. -->
+  <section class="py-24 px-8 max-w-[1100px] mx-auto text-center">
+    <p class="section-label mb-5">Fully Customizable</p>
+    <h2 class="text-[40px] font-bold leading-[1.15] tracking-[-1px] gradient-text mb-4">
+      Your voice. Your rules.
+    </h2>
+    <p class="text-body-normal text-[15px] max-w-[460px] mx-auto leading-relaxed mb-12">
+      Flowtive adapts to your business — custom greetings, call scripts, scheduling logic, and escalation paths that match how you already operate.
+    </p>
+
+    <!-- Customization Preview -->
+    <div class="customization-preview max-w-[900px] mx-auto p-8 relative overflow-hidden">
+      <!-- Browser Chrome -->
+      <div class="flex items-center gap-2 mb-6">
+        <div class="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+        <div class="w-3 h-3 rounded-full bg-[#febc2e]"></div>
+        <div class="w-3 h-3 rounded-full bg-[#28c840]"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 items-start">
+        <!-- Configuration Panel Left -->
+        <div class="text-left space-y-4">
+          <div>
+            <p class="text-body-muted text-[11px] mb-2">AI Voice Persona</p>
+            <div class="flex gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-[11px] text-body-loud">Professional</div>
+              <div class="px-3 py-1.5 rounded-lg bg-blue-6 border border-card-border text-[11px] text-body-muted">Friendly</div>
+            </div>
+          </div>
+          <div>
+            <p class="text-body-muted text-[11px] mb-2">Business Name</p>
+            <div class="input-field text-xs">Riverside Dental Group</div>
+          </div>
+          <div>
+            <p class="text-body-muted text-[11px] mb-2">Greeting Script</p>
+            <div class="input-field text-xs" style="min-height: 56px;">"Thank you for calling Riverside Dental. How may I help you today?"</div>
+          </div>
+          <div>
+            <p class="text-body-muted text-[11px] mb-2">Escalation Trigger</p>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/20 flex items-center justify-center">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,.6)" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="input-field text-xs flex-1">Emergency / Pain</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Call Preview Right -->
+        <div class="login-box p-6">
+          <div class="flex justify-center mb-4">
+            <div class="w-8 h-8 rounded-full bg-blue-12 border border-card-border flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(186,214,247,.5)" stroke-width="1.5">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3"/>
+              </svg>
+            </div>
+          </div>
+          <h4 class="text-body-loud text-[13px] font-medium text-center mb-1">Riverside Dental Group</h4>
+          <p class="text-body-muted text-[10px] text-center mb-4">AI receptionist active</p>
+
+          <div class="space-y-2 mb-3">
+            <div class="input-field text-xs">Caller: Michael Torres</div>
+            <div class="input-field text-xs">Request: New patient consultation</div>
+          </div>
+          <button class="btn-primary text-xs mb-3">Book Appointment</button>
+          <div class="btn-social text-xs">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(186,214,247,.5)" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Send confirmation text
+          </div>
+          <p class="text-body-muted text-[9px] text-center mt-3">Powered by <span class="text-blue-90">Flowtive</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Section: Seamless Integrations -->
+  <section class="py-24 px-8 max-w-[1100px] mx-auto text-center">
+    <p class="section-label mb-5">Seamless Integrations</p>
+    <h2 class="text-[40px] font-bold leading-[1.15] tracking-[-1px] gradient-text mb-4">
+      Connects to the tools<br>your team already uses.
+    </h2>
+    <p class="text-body-normal text-[15px] max-w-[520px] mx-auto leading-relaxed mb-4">
+      Flowtive integrates with your existing calendar, CRM, and communication platforms — so nothing falls through the cracks.
+    </p>
+
+    <!-- Category Tabs -->
+    <div class="flex justify-center gap-3 mb-8">
+      <button class="int-tab active" onclick="switchIntCategory('calendars')">Calendars & Scheduling</button>
+      <button class="int-tab" onclick="switchIntCategory('crm')">CRM & Client Management</button>
+      <button class="int-tab" onclick="switchIntCategory('comms')">Communication & Automation</button>
+    </div>
+
+    <!-- Integration Carousel -->
+    <div class="customization-preview max-w-[900px] mx-auto p-0 relative overflow-hidden">
+      <!-- Carousel stage -->
+      <div class="int-stage" id="int-stage">
+        <!-- All cards rendered here by JS -->
+      </div>
+
+      <!-- Navigation bar -->
+      <div class="flex items-center justify-center gap-5 pb-6">
+        <button class="int-nav" onclick="intNav(-1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="int-counter" id="int-counter">1 / 4</span>
+        <button class="int-nav" onclick="intNav(1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 6 15 12 9 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Integration data & carousel logic -->
+    <script>
+    (function() {
+      var categories = {
+        calendars: [
+          { name: 'Gmail', desc: 'Automatically send appointment confirmations, reminders, and follow-ups through Gmail — keeping patients and clients informed without lifting a finger.', color: '234,67,53', icon: '<svg width="48" height="38" viewBox="0 0 24 18"><path d="M0 0h4v13H0z" fill="#4285F4"/><path d="M20 0h4v13h-4z" fill="#34A853"/><path d="M0 0l12 9V6L4 0z" fill="#EA4335"/><path d="M24 0l-12 9V6l8-6z" fill="#FBBC05"/><path d="M0 13v3c0 1.1.9 2 2 2h2V13z" fill="#4285F4"/><path d="M24 13v3c0 1.1-.9 2-2 2h-2V13z" fill="#34A853"/></svg>', tags: ['Email','Reminders','Auto-send'] },
+          { name: 'Outlook', desc: 'Sync appointments directly to Outlook calendars and trigger email workflows — perfect for practices already running on Microsoft 365.', color: '0,120,212', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><rect x="1" y="5" width="12" height="14" rx="1.5" fill="#0078D4"/><text x="7" y="15.5" fill="white" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">O</text><path d="M13 7h9v11h-9" fill="#0078D4" opacity=".6"/><path d="M13 7l9-2v15l-9-2z" fill="#0078D4" opacity=".4"/></svg>', tags: ['Microsoft 365','Calendar','Email'] },
+          { name: 'Calendly', desc: 'Let callers book directly into your Calendly availability — Flowtive checks open slots in real time during the call and confirms instantly.', color: '0,107,255', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#006BFF" stroke-width="2"/><path d="M12 7v5l4 2" fill="none" stroke="#006BFF" stroke-width="2" stroke-linecap="round"/></svg>', tags: ['Scheduling','Real-time','Links'] },
+          { name: 'Google Calendar', desc: 'Two-way sync with Google Calendar ensures no double-bookings — every AI-scheduled appointment appears instantly on your team\'s calendars.', color: '66,133,244', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="#4285F4" stroke-width="1.8"/><line x1="3" y1="9" x2="21" y2="9" stroke="#4285F4" stroke-width="1.8"/><line x1="8" y1="3" x2="8" y2="6" stroke="#EA4335" stroke-width="2"/><line x1="16" y1="3" x2="16" y2="6" stroke="#34A853" stroke-width="2"/><rect x="6.5" y="11.5" width="4.5" height="3.5" rx=".7" fill="#FBBC05"/><rect x="13" y="11.5" width="4.5" height="3.5" rx=".7" fill="#4285F4"/></svg>', tags: ['Two-way sync','Availability','Teams'] }
+        ],
+        crm: [
+          { name: 'HubSpot', desc: 'Every call creates or updates a HubSpot contact — with call notes, tags, and deal stage changes logged automatically. Your pipeline stays clean.', color: '255,122,69', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><circle cx="16" cy="8" r="2.2" fill="none" stroke="#FF7A45" stroke-width="1.8"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="#FF7A45" stroke-width="1.8"/><circle cx="8" cy="12" r="2.8" fill="none" stroke="#FF7A45" stroke-width="1.8"/><line x1="10.3" y1="10.8" x2="13.5" y2="9.2" stroke="#FF7A45" stroke-width="1.5"/><line x1="10.3" y1="13.2" x2="13.5" y2="14.8" stroke="#FF7A45" stroke-width="1.5"/><line x1="16" y1="10.2" x2="16" y2="12.8" stroke="#FF7A45" stroke-width="1.5"/></svg>', tags: ['Contacts','Pipeline','Auto-log'] },
+          { name: 'Salesforce', desc: 'Enterprise-grade Salesforce integration — leads, cases, and activities flow in automatically. Built for multi-location operations with complex workflows.', color: '0,161,224', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M10 5.5a4.5 4 0 0 1 7.5 1 3.5 3 0 0 1 2.5 5.5 3.5 3 0 0 1-4 3H7a4 3.5 0 0 1-1-7 4 3.5 0 0 1 4-2.5z" fill="rgba(0,161,224,.2)" stroke="#00A1E0" stroke-width="1.8" stroke-linejoin="round"/></svg>', tags: ['Enterprise','Leads','Cases'] },
+          { name: 'GoHighLevel', desc: 'Native GHL integration pushes contacts into pipelines, triggers automations, and updates opportunity stages — purpose-built for agencies.', color: '59,130,246', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="rgba(59,130,246,.25)" stroke="#3B82F6" stroke-width="1.6" stroke-linejoin="round"/></svg>', tags: ['Agencies','Pipelines','Automations'] },
+          { name: 'Zoho CRM', desc: 'Contacts, call logs, and follow-up tasks sync to Zoho CRM in real time — keeping your sales and support teams aligned without manual entry.', color: '226,37,43', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><text x="12" y="17" fill="#E2252B" font-size="14" font-weight="bold" text-anchor="middle" font-family="sans-serif">Z</text><circle cx="12" cy="12" r="10" fill="none" stroke="#E2252B" stroke-width="1.6"/></svg>', tags: ['Contacts','Tasks','Real-time'] }
+        ],
+        comms: [
+          { name: 'Twilio', desc: 'Flowtive runs on Twilio\'s infrastructure for crystal-clear voice calls and instant SMS — giving you carrier-grade reliability on every interaction.', color: '241,59,55', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#F13B37" stroke-width="1.6"/><circle cx="9" cy="9" r="2" fill="#F13B37"/><circle cx="15" cy="9" r="2" fill="#F13B37"/><circle cx="9" cy="15" r="2" fill="#F13B37"/><circle cx="15" cy="15" r="2" fill="#F13B37"/></svg>', tags: ['Voice','SMS','Carrier-grade'] },
+          { name: 'Slack', desc: 'Get instant Slack notifications for every call — see caller details, AI summaries, and booking confirmations right in your team channel.', color: '74,21,75', icon: '<svg width="42" height="42" viewBox="0 0 24 24"><path d="M6 15a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2h2v2zm1 0a2 2 0 0 1 2-2 2 2 0 0 1 2 2v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-5z" fill="#E01E5A"/><path d="M9 6a2 2 0 0 1-2-2 2 2 0 0 1 2-2 2 2 0 0 1 2 2v2H9zm0 1a2 2 0 0 1 2 2 2 2 0 0 1-2 2H4a2 2 0 0 1-2-2 2 2 0 0 1 2-2h5z" fill="#36C5F0"/><path d="M18 9a2 2 0 0 1 2-2 2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2V9zm-1 0a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2 2 2 0 0 1 2 2v5z" fill="#2EB67D"/><path d="M15 18a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2v-2h2zm0-1a2 2 0 0 1-2-2 2 2 0 0 1 2-2h5a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-5z" fill="#ECB22E"/></svg>', tags: ['Notifications','Summaries','Channels'] },
+          { name: 'Zapier', desc: 'Connect Flowtive to 5,000+ apps through Zapier — trigger workflows in any tool your business uses, no code required.', color: '255,76,20', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22" stroke="#FF4A00" stroke-width="2.8" stroke-linecap="round"/><line x1="2" y1="12" x2="22" y2="12" stroke="#FF4A00" stroke-width="2.8" stroke-linecap="round"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" stroke="#FF4A00" stroke-width="2.8" stroke-linecap="round"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07" stroke="#FF4A00" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" fill="#05060f" stroke="#FF4A00" stroke-width="1.8"/></svg>', tags: ['5,000+ apps','No-code','Workflows'] },
+          { name: 'HIPAA Compliant', desc: 'All data is encrypted in transit and at rest. Flowtive meets HIPAA requirements for healthcare practices — BAA available on request.', color: '16,185,129', icon: '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(16,185,129,.2)" stroke="#10B981" stroke-width="1.8"/><path d="M9 12l2 2 4-4" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', tags: ['Encrypted','BAA','Healthcare'] }
+        ]
+      };
+
+      var currentCat = 'calendars';
+      var currentIdx = 0;
+      var animating = false;
+
+      function renderCard(cat, idx) {
+        var item = categories[cat][idx];
+        var c = item.color;
+        var tagsHtml = item.tags.map(function(t) {
+          return '<span style="background:rgba('+c+',.08);border:1px solid rgba('+c+',.18);color:rgba('+c+',.9)" class="px-3 py-1 rounded-full text-[10px] font-medium">'+t+'</span>';
+        }).join('');
+        return '<div class="int-card-full" data-idx="'+idx+'">' +
+          '<div class="flex-shrink-0 w-[140px] h-[140px] rounded-3xl flex items-center justify-center" style="background:rgba('+c+',.06);border:1px solid rgba('+c+',.15);">' + item.icon + '</div>' +
+          '<div class="flex-1 text-left">' +
+            '<h4 class="text-body-loud text-[20px] font-bold mb-3">'+item.name+'</h4>' +
+            '<p class="text-body-normal text-[13px] leading-relaxed mb-4">'+item.desc+'</p>' +
+            '<div class="flex flex-wrap gap-2">'+tagsHtml+'</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderStage() {
+        var stage = document.getElementById('int-stage');
+        var items = categories[currentCat];
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+          html += renderCard(currentCat, i);
+        }
+        stage.innerHTML = html;
+        // Activate current
+        var cards = stage.querySelectorAll('.int-card-full');
+        if (cards[currentIdx]) {
+          setTimeout(function() { cards[currentIdx].classList.add('active'); }, 20);
+        }
+        updateCounter();
+        updateTabs();
+      }
+
+      function updateCounter() {
+        var counter = document.getElementById('int-counter');
+        counter.textContent = (currentIdx + 1) + ' / ' + categories[currentCat].length;
+      }
+
+      function updateTabs() {
+        var tabs = document.querySelectorAll('.int-tab');
+        var keys = ['calendars','crm','comms'];
+        tabs.forEach(function(tab, i) {
+          tab.classList.toggle('active', keys[i] === currentCat);
+        });
+      }
+
+      window.switchIntCategory = function(cat) {
+        if (cat === currentCat) return;
+        currentCat = cat;
+        currentIdx = 0;
+        renderStage();
+      };
+
+      window.intNav = function(dir) {
+        if (animating) return;
+        var items = categories[currentCat];
+        var newIdx = currentIdx + dir;
+        if (newIdx < 0) newIdx = items.length - 1;
+        if (newIdx >= items.length) newIdx = 0;
+        if (newIdx === currentIdx) return;
+
+        animating = true;
+        var stage = document.getElementById('int-stage');
+        var cards = stage.querySelectorAll('.int-card-full');
+        var oldCard = cards[currentIdx];
+        var newCard = cards[newIdx];
+
+        // Set entry direction
+        newCard.style.transform = dir > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+
+        // Animate out old
+        oldCard.classList.remove('active');
+        oldCard.classList.add(dir > 0 ? 'exit-left' : '');
+        if (dir < 0) { oldCard.style.transform = 'translateX(60px)'; oldCard.style.opacity = '0'; }
+
+        // Animate in new
+        setTimeout(function() {
+          newCard.style.transform = '';
+          newCard.classList.add('active');
+        }, 30);
+
+        currentIdx = newIdx;
+        updateCounter();
+
+        setTimeout(function() { animating = false; }, 460);
+      };
+
+      // Mouse wheel on stage for scrolling through cards
+      document.getElementById('int-stage').addEventListener('wheel', function(e) {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          e.preventDefault();
+          if (e.deltaX > 20) intNav(1);
+          else if (e.deltaX < -20) intNav(-1);
+        } else if (Math.abs(e.deltaY) > 30) {
+          e.preventDefault();
+          if (e.deltaY > 0) intNav(1);
+          else intNav(-1);
+        }
+      }, { passive: false });
+
+      // Init
+      renderStage();
+    })();
+    </script>
+
+    <!-- CTA -->
+    <div class="mt-8">
+      <a href="#" class="cta-btn inline-block">See all integrations →</a>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Section: Built for local businesses -->
+  <section class="py-24 px-8 max-w-[1100px] mx-auto text-center">
+    <p class="section-label mb-5">Enterprise-grade reliability</p>
+    <h2 class="text-[40px] font-bold leading-[1.15] tracking-[-1px] gradient-text mb-4">
+      Built for local businesses.<br>Backed by enterprise AI.
+    </h2>
+    <p class="text-body-normal text-[15px] max-w-[480px] mx-auto leading-relaxed mb-16">
+      Every Flowtive deployment comes with the reliability, security, and intelligence that your clients expect — without the enterprise price tag.
+    </p>
+
+    <!-- Feature Cards Grid -->
+    <div class="grid grid-cols-3 gap-4 max-w-[900px] mx-auto">
+      <!-- 24/7 - Indigo tint -->
+      <div class="text-center rounded-2xl p-7" style="background: linear-gradient(135deg, rgba(99,102,241,.06) 0%, rgba(99,102,241,.02) 100%); border: 1px solid rgba(99,102,241,.12);">
+        <div class="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center" style="background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(129,140,248,.8)" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <p class="text-indigo-300 text-xs font-semibold mb-1">24/7 Availability</p>
+        <p class="text-body-muted text-[10px]">Never miss a call — day, night, or holiday</p>
+      </div>
+      <!-- Voice - OpenAI -->
+      <div class="text-center rounded-2xl p-7" style="background: linear-gradient(135deg, rgba(139,92,246,.06) 0%, rgba(139,92,246,.02) 100%); border: 1px solid rgba(139,92,246,.12);">
+        <div class="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center" style="background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.2);">
+          <!-- OpenAI logo -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M22.28 9.37a5.93 5.93 0 0 0-.51-4.88 6.01 6.01 0 0 0-6.47-2.9A5.93 5.93 0 0 0 10.83.01a6.01 6.01 0 0 0-5.73 3.93 5.93 5.93 0 0 0-3.97 2.88 6.01 6.01 0 0 0 .74 7.04 5.93 5.93 0 0 0 .51 4.88 6.01 6.01 0 0 0 6.47 2.9 5.93 5.93 0 0 0 4.47 1.58 6.01 6.01 0 0 0 5.73-3.93 5.93 5.93 0 0 0 3.97-2.88 6.01 6.01 0 0 0-.74-7.04z" stroke="rgba(167,139,250,.8)" stroke-width="1.2"/>
+            <path d="M16.32 14.88l-4.06 2.34a.75.75 0 0 1-.75 0L7.45 14.88m8.87-5.76L12.26 6.78a.75.75 0 0 0-.75 0L7.45 9.12m9.25 1.08v4.68a.75.75 0 0 1-.38.65l-4.06 2.34m-4.88-8.67v4.68a.75.75 0 0 0 .38.65l4.06 2.34" stroke="rgba(167,139,250,.8)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="text-violet-300 text-xs font-semibold mb-1">AI Voice Agents</p>
+        <p class="text-body-muted text-[10px]">Powered by OpenAI — natural conversations at scale</p>
+      </div>
+      <!-- Transcripts - Sky tint -->
+      <div class="text-center rounded-2xl p-7" style="background: linear-gradient(135deg, rgba(14,165,233,.06) 0%, rgba(14,165,233,.02) 100%); border: 1px solid rgba(14,165,233,.12);">
+        <div class="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center" style="background: rgba(14,165,233,.1); border: 1px solid rgba(14,165,233,.2);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(56,189,248,.8)" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <p class="text-sky-300 text-xs font-semibold mb-1">Call Transcripts</p>
+        <p class="text-body-muted text-[10px]">Full recordings, summaries, and searchable logs</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 max-w-[600px] mx-auto mt-4">
+      <!-- Lead capture - Emerald tint -->
+      <div class="text-center rounded-2xl p-7" style="background: linear-gradient(135deg, rgba(16,185,129,.06) 0%, rgba(16,185,129,.02) 100%); border: 1px solid rgba(16,185,129,.12);">
+        <div class="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center" style="background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(52,211,153,.8)" stroke-width="1.5">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <p class="text-emerald-300 text-xs font-semibold mb-1">Lead Capture</p>
+        <p class="text-body-muted text-[10px]">Automatic routing to the right team member</p>
+      </div>
+      <!-- SMS / Email - Amber tint -->
+      <div class="text-center rounded-2xl p-7" style="background: linear-gradient(135deg, rgba(245,158,11,.06) 0%, rgba(245,158,11,.02) 100%); border: 1px solid rgba(245,158,11,.12);">
+        <div class="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center" style="background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.2);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(251,191,36,.8)" stroke-width="1.5">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <p class="text-amber-300 text-xs font-semibold mb-1">Follow-up Messages</p>
+        <p class="text-body-muted text-[10px]">Automated SMS and email after every interaction</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Section: One platform, every front desk need -->
+  <section class="py-24 px-8 max-w-[1100px] mx-auto text-center">
+    <p class="section-label mb-5">Scale with confidence</p>
+    <h2 class="text-[40px] font-bold leading-[1.15] tracking-[-1px] gradient-text mb-4">
+      One platform,<br>every front desk need.
+    </h2>
+    <p class="text-body-normal text-[15px] max-w-[520px] mx-auto leading-relaxed mb-12">
+      From a single-location practice to a multi-site operation, Flowtive grows with you — handling more calls, more complexity, and more integrations as your business scales.
+    </p>
+
+    <style>
+      @keyframes floatUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes pulse-ring { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.8); opacity: 0; } }
+      @keyframes dash-flow { to { stroke-dashoffset: -20; } }
+      @keyframes fadeInStep { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes wave1 { 0%,100% { d: path("M2 10 Q7 6 12 10 Q17 14 22 10"); } 50% { d: path("M2 10 Q7 14 12 10 Q17 6 22 10"); } }
+      @keyframes blink { 0%,90%,100% { ry: 1.5; } 95% { ry: 0.3; } }
+      @keyframes typing { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+      @keyframes check-draw { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+      @keyframes envelope-fly { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+      .wf-step { animation: fadeInStep .5s ease both; }
+      .wf-step:nth-child(1) { animation-delay: 0s; } .wf-step:nth-child(2) { animation-delay: .15s; }
+      .wf-step:nth-child(3) { animation-delay: .3s; } .wf-step:nth-child(4) { animation-delay: .45s; }
+      .wf-step:nth-child(5) { animation-delay: .6s; }
+      .wf-connector { animation: fadeInStep .4s ease both; }
+      .wf-connector:nth-child(2) { animation-delay: .08s; } .wf-connector:nth-child(4) { animation-delay: .23s; }
+      .wf-connector:nth-child(6) { animation-delay: .38s; } .wf-connector:nth-child(8) { animation-delay: .53s; }
+      .flow-line { stroke-dasharray: 6 4; animation: dash-flow .8s linear infinite; }
+    </style>
+
+    <!-- Tabs -->
+    <div class="flex justify-center gap-0 mb-8 max-w-[400px] mx-auto rounded-xl overflow-hidden" style="border: 1px solid rgba(186,214,247,.1);">
+      <button id="tab-voice" onclick="switchTab('voice')" class="flex-1 py-3 text-sm font-medium px-4 transition-all" style="background: rgba(99,102,241,.1); color: #c7d3ea; border-right: 1px solid rgba(186,214,247,.1);">Voice Calls</button>
+      <button id="tab-crm" onclick="switchTab('crm')" class="flex-1 py-3 text-sm font-medium px-4 transition-all" style="background: transparent; color: rgba(200,212,234,.4);">CRM + Data</button>
+    </div>
+
+    <!-- Voice Calls Workflow — Animated Cartoon -->
+    <div id="panel-voice" class="customization-preview max-w-[880px] mx-auto p-10 relative overflow-hidden">
+      <div class="flex items-start justify-between gap-0 relative">
+
+        <!-- Step 1: Phone ringing -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(99,102,241,.1) 0%, rgba(99,102,241,.03) 100%); border: 1px solid rgba(99,102,241,.18);">
+            <!-- Pulse rings -->
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-16 h-16 rounded-full border-2 border-indigo-400/30" style="animation: pulse-ring 2s ease-out infinite;"></div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-16 h-16 rounded-full border-2 border-indigo-400/20" style="animation: pulse-ring 2s ease-out infinite .6s;"></div>
+            </div>
+            <svg width="52" height="72" viewBox="0 0 52 72" style="animation: floatUp 2s ease-in-out infinite;">
+              <!-- Phone body -->
+              <rect x="8" y="4" width="36" height="64" rx="8" fill="rgba(99,102,241,.15)" stroke="#818CF8" stroke-width="2"/>
+              <!-- Screen -->
+              <rect x="12" y="12" width="28" height="40" rx="3" fill="rgba(99,102,241,.08)" stroke="#818CF8" stroke-width="1" opacity=".6"/>
+              <!-- Caller avatar -->
+              <circle cx="26" cy="26" r="6" fill="rgba(129,140,248,.3)" stroke="#818CF8" stroke-width="1.2"/>
+              <!-- Smile on avatar -->
+              <path d="M23 27 Q26 30 29 27" fill="none" stroke="#818CF8" stroke-width="1" stroke-linecap="round"/>
+              <!-- Eyes -->
+              <ellipse cx="24" cy="24.5" rx="1" ry="1.5" fill="#818CF8" style="animation: blink 3s ease infinite;"/>
+              <ellipse cx="28" cy="24.5" rx="1" ry="1.5" fill="#818CF8" style="animation: blink 3s ease infinite;"/>
+              <!-- Incoming call text -->
+              <rect x="17" y="35" width="18" height="3" rx="1.5" fill="#818CF8" opacity=".4"/>
+              <rect x="20" y="40" width="12" height="2" rx="1" fill="#818CF8" opacity=".25"/>
+              <!-- Green answer button -->
+              <circle cx="20" cy="52" r="4" fill="rgba(52,211,153,.4)" stroke="#34D399" stroke-width="1.2"/>
+              <!-- Red decline button -->
+              <circle cx="32" cy="52" r="4" fill="rgba(248,113,113,.3)" stroke="#F87171" stroke-width="1.2"/>
+              <!-- Home bar -->
+              <rect x="20" y="62" width="12" height="2" rx="1" fill="#818CF8" opacity=".3"/>
+            </svg>
+          </div>
+          <p class="text-indigo-300 text-[13px] font-semibold mb-0.5">Incoming Call</p>
+          <p class="text-body-muted text-[10px]">Customer dials in</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(99,102,241,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(99,102,241,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 2: AI Brain answering -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(139,92,246,.1) 0%, rgba(139,92,246,.03) 100%); border: 1px solid rgba(139,92,246,.18);">
+            <svg width="70" height="70" viewBox="0 0 70 70" style="animation: floatUp 2.4s ease-in-out infinite .2s;">
+              <!-- Robot head -->
+              <rect x="12" y="16" width="46" height="38" rx="12" fill="rgba(139,92,246,.12)" stroke="#A78BFA" stroke-width="2"/>
+              <!-- Antenna -->
+              <line x1="35" y1="16" x2="35" y2="8" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="35" cy="6" r="3" fill="rgba(139,92,246,.3)" stroke="#A78BFA" stroke-width="1.5" style="animation: pulse-ring 1.5s ease-out infinite;"/>
+              <!-- Eyes -->
+              <circle cx="26" cy="30" r="5" fill="rgba(139,92,246,.08)" stroke="#A78BFA" stroke-width="1.5"/>
+              <circle cx="44" cy="30" r="5" fill="rgba(139,92,246,.08)" stroke="#A78BFA" stroke-width="1.5"/>
+              <circle cx="26" cy="30" r="2" fill="#A78BFA" opacity=".8"/>
+              <circle cx="44" cy="30" r="2" fill="#A78BFA" opacity=".8"/>
+              <!-- Mouth / speaker -->
+              <rect x="24" y="40" width="22" height="6" rx="3" fill="rgba(139,92,246,.08)" stroke="#A78BFA" stroke-width="1.2"/>
+              <!-- Sound waves from mouth -->
+              <path d="M48 43 Q52 40 48 37" fill="none" stroke="#A78BFA" stroke-width="1" opacity=".5" stroke-linecap="round"/>
+              <path d="M52 45 Q57 40 52 35" fill="none" stroke="#A78BFA" stroke-width="1" opacity=".3" stroke-linecap="round"/>
+              <!-- Speech bubble -->
+              <rect x="44" y="2" width="22" height="14" rx="4" fill="rgba(139,92,246,.15)" stroke="#A78BFA" stroke-width="1"/>
+              <!-- Typing dots -->
+              <circle cx="50" cy="9" r="1.5" fill="#A78BFA" style="animation: typing 1s ease infinite;"/>
+              <circle cx="55" cy="9" r="1.5" fill="#A78BFA" style="animation: typing 1s ease infinite .2s;"/>
+              <circle cx="60" cy="9" r="1.5" fill="#A78BFA" style="animation: typing 1s ease infinite .4s;"/>
+            </svg>
+          </div>
+          <p class="text-violet-300 text-[13px] font-semibold mb-0.5">AI Answers</p>
+          <p class="text-body-muted text-[10px]">Identifies intent</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(245,158,11,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(245,158,11,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 3: Calendar booking -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(245,158,11,.1) 0%, rgba(245,158,11,.03) 100%); border: 1px solid rgba(245,158,11,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2.2s ease-in-out infinite .4s;">
+              <!-- Calendar body -->
+              <rect x="6" y="14" width="56" height="48" rx="8" fill="rgba(245,158,11,.08)" stroke="#FBBF24" stroke-width="2"/>
+              <!-- Calendar header -->
+              <rect x="6" y="14" width="56" height="16" rx="8" fill="rgba(245,158,11,.15)"/>
+              <rect x="6" y="22" width="56" height="8" fill="rgba(245,158,11,.15)"/>
+              <!-- Calendar pins -->
+              <line x1="22" y1="10" x2="22" y2="20" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="46" y1="10" x2="46" y2="20" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Month text placeholder -->
+              <rect x="26" y="18" width="16" height="3" rx="1.5" fill="#FBBF24" opacity=".5"/>
+              <!-- Grid lines -->
+              <line x1="6" y1="38" x2="62" y2="38" stroke="#FBBF24" opacity=".15" stroke-width="1"/>
+              <line x1="6" y1="50" x2="62" y2="50" stroke="#FBBF24" opacity=".15" stroke-width="1"/>
+              <line x1="25" y1="30" x2="25" y2="62" stroke="#FBBF24" opacity=".15" stroke-width="1"/>
+              <line x1="43" y1="30" x2="43" y2="62" stroke="#FBBF24" opacity=".15" stroke-width="1"/>
+              <!-- Booked slot (highlighted) -->
+              <rect x="27" y="40" width="14" height="9" rx="2" fill="rgba(52,211,153,.25)" stroke="#34D399" stroke-width="1.2"/>
+              <!-- Checkmark on booked slot -->
+              <path d="M31 44 l2 2 4-4" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" style="animation: check-draw 1.5s ease infinite;"/>
+              <!-- Person icon top-right -->
+              <circle cx="52" cy="35" r="3" fill="none" stroke="#FBBF24" stroke-width="1" opacity=".5"/>
+              <path d="M48 42 Q52 39 56 42" fill="none" stroke="#FBBF24" stroke-width="1" opacity=".5"/>
+            </svg>
+          </div>
+          <p class="text-amber-300 text-[13px] font-semibold mb-0.5">Books / Routes</p>
+          <p class="text-body-muted text-[10px]">Schedules or escalates</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(14,165,233,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(14,165,233,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 4: CRM card filing -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(14,165,233,.1) 0%, rgba(14,165,233,.03) 100%); border: 1px solid rgba(14,165,233,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2.6s ease-in-out infinite .1s;">
+              <!-- Database / CRM cylinder -->
+              <ellipse cx="34" cy="18" rx="22" ry="8" fill="rgba(14,165,233,.1)" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M12 18 v32 c0 4.4 9.8 8 22 8s22-3.6 22-8V18" fill="rgba(14,165,233,.06)" stroke="#38BDF8" stroke-width="2"/>
+              <ellipse cx="34" cy="34" rx="22" ry="8" fill="none" stroke="#38BDF8" stroke-width="1" opacity=".3"/>
+              <!-- Contact card floating in -->
+              <rect x="22" y="28" width="24" height="18" rx="3" fill="rgba(14,165,233,.15)" stroke="#38BDF8" stroke-width="1.5" style="animation: floatUp 1.8s ease-in-out infinite .5s;"/>
+              <!-- Avatar on card -->
+              <circle cx="30" cy="34" r="3" fill="rgba(56,189,248,.3)" stroke="#38BDF8" stroke-width="1"/>
+              <!-- Text lines on card -->
+              <rect x="35" y="32" width="8" height="2" rx="1" fill="#38BDF8" opacity=".5"/>
+              <rect x="35" y="36" width="6" height="2" rx="1" fill="#38BDF8" opacity=".3"/>
+              <!-- Sync arrows -->
+              <path d="M50 40 Q56 34 50 28" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+              <path d="M50 28 l3 1 -1 3" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+              <!-- Check badge -->
+              <circle cx="52" cy="20" r="6" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="1.2"/>
+              <path d="M49 20 l2 2 4-3" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="text-sky-300 text-[13px] font-semibold mb-0.5">CRM Updated</p>
+          <p class="text-body-muted text-[10px]">Contact synced</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(16,185,129,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(16,185,129,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 5: Notifications flying out -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(16,185,129,.1) 0%, rgba(16,185,129,.03) 100%); border: 1px solid rgba(16,185,129,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <!-- SMS bubble -->
+              <rect x="6" y="30" width="28" height="22" rx="6" fill="rgba(16,185,129,.12)" stroke="#34D399" stroke-width="1.8" style="animation: floatUp 2s ease-in-out infinite;"/>
+              <path d="M18 52 l-4 6 6-2" fill="rgba(16,185,129,.12)" stroke="#34D399" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Text lines in SMS -->
+              <rect x="11" y="36" width="18" height="2.5" rx="1.2" fill="#34D399" opacity=".4"/>
+              <rect x="11" y="41" width="13" height="2.5" rx="1.2" fill="#34D399" opacity=".3"/>
+              <rect x="11" y="46" width="8" height="2.5" rx="1.2" fill="#34D399" opacity=".2"/>
+              <!-- Email envelope -->
+              <g style="animation: envelope-fly 2s ease-in-out infinite .3s;">
+                <rect x="34" y="8" width="28" height="20" rx="4" fill="rgba(16,185,129,.1)" stroke="#34D399" stroke-width="1.8"/>
+                <!-- Envelope flap -->
+                <path d="M34 12 l14 10 14-10" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Seal / checkmark -->
+                <circle cx="48" cy="20" r="4" fill="rgba(52,211,153,.25)" stroke="#34D399" stroke-width="1"/>
+                <path d="M46 20 l1.5 1.5 3-3" fill="none" stroke="#34D399" stroke-width="1.2" stroke-linecap="round"/>
+              </g>
+              <!-- Bell icon -->
+              <g style="animation: floatUp 1.6s ease-in-out infinite .6s;">
+                <path d="M52 38 Q52 32 48 32 Q44 32 44 38 L42 42 h14 l-2-4" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="1.3"/>
+                <circle cx="48" cy="44" r="2" fill="#FBBF24" opacity=".5"/>
+                <line x1="48" y1="29" x2="48" y2="31" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <p class="text-emerald-300 text-[13px] font-semibold mb-0.5">Notifications</p>
+          <p class="text-body-muted text-[10px]">SMS + email sent</p>
+        </div>
+      </div>
+
+      <!-- Outcome bar -->
+      <div class="mt-8 rounded-xl p-4 flex items-center justify-center gap-3" style="background: rgba(16,185,129,.05); border: 1px solid rgba(16,185,129,.12);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span class="text-emerald-300 text-[13px] font-medium">Appointment booked, CRM updated, patient notified — all in under 2 minutes</span>
+      </div>
+    </div>
+
+    <!-- CRM + Data Workflow — Animated Cartoon (hidden by default) -->
+    <div id="panel-crm" class="customization-preview max-w-[880px] mx-auto p-10 relative overflow-hidden" style="display: none;">
+      <div class="flex items-start justify-between gap-0 relative">
+
+        <!-- Step 1: Lead captured -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(14,165,233,.1) 0%, rgba(14,165,233,.03) 100%); border: 1px solid rgba(14,165,233,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2s ease-in-out infinite;">
+              <!-- Funnel -->
+              <path d="M10 10 h48 l-14 24 v18 l-12 6 v-24 z" fill="rgba(14,165,233,.1)" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Person dots falling in -->
+              <circle cx="24" cy="6" r="4" fill="rgba(56,189,248,.4)" stroke="#38BDF8" stroke-width="1.2" style="animation: floatUp 1.5s ease infinite;"/>
+              <circle cx="34" cy="3" r="4" fill="rgba(56,189,248,.5)" stroke="#38BDF8" stroke-width="1.2" style="animation: floatUp 1.8s ease infinite .2s;"/>
+              <circle cx="44" cy="6" r="4" fill="rgba(56,189,248,.3)" stroke="#38BDF8" stroke-width="1.2" style="animation: floatUp 1.6s ease infinite .4s;"/>
+              <!-- Star -->
+              <path d="M34 44 l2 4 4.5.5-3.5 3 1 4.5-4-2.5-4 2.5 1-4.5-3.5-3z" fill="#38BDF8" opacity=".4"/>
+            </svg>
+          </div>
+          <p class="text-sky-300 text-[13px] font-semibold mb-0.5">Lead Captured</p>
+          <p class="text-body-muted text-[10px]">From call or form</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(14,165,233,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(14,165,233,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 2: Contact created -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(99,102,241,.1) 0%, rgba(99,102,241,.03) 100%); border: 1px solid rgba(99,102,241,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2.2s ease-in-out infinite .15s;">
+              <!-- Contact card -->
+              <rect x="8" y="12" width="52" height="44" rx="8" fill="rgba(99,102,241,.08)" stroke="#818CF8" stroke-width="2"/>
+              <!-- Photo placeholder -->
+              <circle cx="24" cy="30" r="8" fill="rgba(129,140,248,.15)" stroke="#818CF8" stroke-width="1.5"/>
+              <!-- Person silhouette -->
+              <circle cx="24" cy="27" r="3.5" fill="#818CF8" opacity=".4"/>
+              <path d="M17 38 Q24 34 31 38" fill="#818CF8" opacity=".25"/>
+              <!-- Info lines -->
+              <rect x="36" y="24" width="18" height="3" rx="1.5" fill="#818CF8" opacity=".5"/>
+              <rect x="36" y="30" width="14" height="2.5" rx="1.2" fill="#818CF8" opacity=".35"/>
+              <rect x="36" y="36" width="10" height="2.5" rx="1.2" fill="#818CF8" opacity=".2"/>
+              <!-- + badge -->
+              <circle cx="52" cy="16" r="7" fill="rgba(99,102,241,.2)" stroke="#818CF8" stroke-width="1.5"/>
+              <line x1="52" y1="13" x2="52" y2="19" stroke="#818CF8" stroke-width="2" stroke-linecap="round"/>
+              <line x1="49" y1="16" x2="55" y2="16" stroke="#818CF8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="text-indigo-300 text-[13px] font-semibold mb-0.5">Contact Created</p>
+          <p class="text-body-muted text-[10px]">In your CRM</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(245,158,11,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(245,158,11,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 3: Tags applied -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(245,158,11,.1) 0%, rgba(245,158,11,.03) 100%); border: 1px solid rgba(245,158,11,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2.4s ease-in-out infinite .3s;">
+              <!-- Tag 1 -->
+              <g style="animation: floatUp 2s ease infinite;">
+                <path d="M12 22 l18 0 10 10-18 18-18-18 8-10z" fill="rgba(245,158,11,.12)" stroke="#FBBF24" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="18" cy="28" r="2.5" fill="#FBBF24" opacity=".5"/>
+                <rect x="22" y="30" width="10" height="2" rx="1" fill="#FBBF24" opacity=".4"/>
+              </g>
+              <!-- Tag 2 (overlapping) -->
+              <g style="animation: floatUp 2.3s ease infinite .2s;">
+                <path d="M28 12 l18 0 10 10-18 18-18-18 8-10z" fill="rgba(139,92,246,.12)" stroke="#A78BFA" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="34" cy="18" r="2" fill="#A78BFA" opacity=".5"/>
+                <rect x="37" y="20" width="8" height="2" rx="1" fill="#A78BFA" opacity=".4"/>
+              </g>
+              <!-- Tag 3 -->
+              <g style="animation: floatUp 1.8s ease infinite .4s;">
+                <path d="M24 36 l14 0 8 8-14 14-14-14 6-8z" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="29" cy="41" r="2" fill="#34D399" opacity=".5"/>
+              </g>
+              <!-- Auto sparkle -->
+              <path d="M54 10 l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FBBF24" opacity=".4" style="animation: pulse-ring 2s ease infinite;"/>
+            </svg>
+          </div>
+          <p class="text-amber-300 text-[13px] font-semibold mb-0.5">Tags Applied</p>
+          <p class="text-body-muted text-[10px]">Auto-categorized</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(139,92,246,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(139,92,246,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 4: Follow-up set -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(139,92,246,.1) 0%, rgba(139,92,246,.03) 100%); border: 1px solid rgba(139,92,246,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2s ease-in-out infinite .2s;">
+              <!-- Clock body -->
+              <circle cx="30" cy="34" r="22" fill="rgba(139,92,246,.08)" stroke="#A78BFA" stroke-width="2"/>
+              <!-- Clock face marks -->
+              <line x1="30" y1="14" x2="30" y2="18" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/>
+              <line x1="30" y1="50" x2="30" y2="54" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+              <line x1="10" y1="34" x2="14" y2="34" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+              <line x1="46" y1="34" x2="50" y2="34" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+              <!-- Hour hand -->
+              <line x1="30" y1="34" x2="30" y2="22" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Minute hand -->
+              <line x1="30" y1="34" x2="40" y2="28" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/>
+              <!-- Center dot -->
+              <circle cx="30" cy="34" r="2.5" fill="#A78BFA"/>
+              <!-- Sequence arrows -->
+              <path d="M54 18 Q62 24 58 34" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 2"/>
+              <path d="M58 34 l2-3 3 1" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- "Auto" badge -->
+              <rect x="46" y="44" width="18" height="10" rx="5" fill="rgba(139,92,246,.2)" stroke="#A78BFA" stroke-width="1"/>
+              <text x="55" y="51.5" fill="#A78BFA" font-size="7" text-anchor="middle" font-family="sans-serif" font-weight="600">AUTO</text>
+            </svg>
+          </div>
+          <p class="text-violet-300 text-[13px] font-semibold mb-0.5">Follow-up Set</p>
+          <p class="text-body-muted text-[10px]">Timed sequence</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="wf-connector flex-shrink-0 w-10 flex items-center justify-center pt-12">
+          <svg width="40" height="16" viewBox="0 0 40 16"><path d="M0 8h32" class="flow-line" stroke="rgba(16,185,129,.5)" stroke-width="2" fill="none"/><path d="M30 3l6 5-6 5" stroke="rgba(16,185,129,.6)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- Step 5: Report ready -->
+        <div class="wf-step flex flex-col items-center text-center flex-1">
+          <div class="w-[120px] h-[120px] rounded-3xl flex items-center justify-center mb-4 relative" style="background: linear-gradient(145deg, rgba(16,185,129,.1) 0%, rgba(16,185,129,.03) 100%); border: 1px solid rgba(16,185,129,.18);">
+            <svg width="68" height="68" viewBox="0 0 68 68" style="animation: floatUp 2.2s ease-in-out infinite .1s;">
+              <!-- Chart paper -->
+              <rect x="10" y="8" width="48" height="52" rx="6" fill="rgba(16,185,129,.08)" stroke="#34D399" stroke-width="2"/>
+              <!-- Fold corner -->
+              <path d="M46 8 l12 0 0 0-12 12z" fill="rgba(16,185,129,.15)" stroke="#34D399" stroke-width="1.5"/>
+              <!-- Bar chart -->
+              <rect x="16" y="40" width="8" height="14" rx="2" fill="rgba(52,211,153,.25)" stroke="#34D399" stroke-width="1"/>
+              <rect x="27" y="32" width="8" height="22" rx="2" fill="rgba(52,211,153,.35)" stroke="#34D399" stroke-width="1"/>
+              <rect x="38" y="24" width="8" height="30" rx="2" fill="rgba(52,211,153,.5)" stroke="#34D399" stroke-width="1"/>
+              <!-- Trend line -->
+              <path d="M16 38 L27 30 L38 22 L49 16" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Trend arrow -->
+              <path d="M46 19 l4-4 1 5" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- Sparkle -->
+              <path d="M52 42 l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#34D399" opacity=".5" style="animation: pulse-ring 2s ease infinite .5s;"/>
+            </svg>
+          </div>
+          <p class="text-emerald-300 text-[13px] font-semibold mb-0.5">Report Ready</p>
+          <p class="text-body-muted text-[10px]">Insights delivered</p>
+        </div>
+      </div>
+
+      <!-- Outcome bar -->
+      <div class="mt-8 rounded-xl p-4 flex items-center justify-center gap-3" style="background: rgba(99,102,241,.05); border: 1px solid rgba(99,102,241,.12);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span class="text-indigo-300 text-[13px] font-medium">Every lead tracked, tagged, and followed up — zero manual data entry</span>
+      </div>
+    </div>
+
+    <script>
+      function switchTab(tab) {
+        const voiceBtn = document.getElementById('tab-voice');
+        const crmBtn = document.getElementById('tab-crm');
+        const voicePanel = document.getElementById('panel-voice');
+        const crmPanel = document.getElementById('panel-crm');
+        if (tab === 'voice') {
+          voiceBtn.style.background = 'rgba(99,102,241,.1)';
+          voiceBtn.style.color = '#c7d3ea';
+          crmBtn.style.background = 'transparent';
+          crmBtn.style.color = 'rgba(200,212,234,.4)';
+          voicePanel.style.display = 'block';
+          crmPanel.style.display = 'none';
+        } else {
+          crmBtn.style.background = 'rgba(99,102,241,.1)';
+          crmBtn.style.color = '#c7d3ea';
+          voiceBtn.style.background = 'transparent';
+          voiceBtn.style.color = 'rgba(200,212,234,.4)';
+          crmPanel.style.display = 'block';
+          voicePanel.style.display = 'none';
+        }
+      }
+    </script>
+
+    <!-- CTA -->
+    <div class="mt-10">
+      <a href="#" class="cta-btn inline-block">Book a demo →</a>
+    </div>
+  </section>
+
+  <!-- Footer spacer -->
+  <div class="h-24"></div>
+</body>
+</html>
